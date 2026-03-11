@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talking - בית ספר לאנגלית</title>
+<meta name="description" content="Talking - בית ספר לאנגלית בזום. קורסים למתחילים, אנגלית עסקית, הכנה ל-IELTS ועוד.">
+<meta property="og:title" content="Talking - בית ספר לאנגלית">
+<meta property="og:description" content="למדו אנגלית מהבית עם מורים מקצועיים בזום">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --primary:#2563EB; --primary-light:#3B82F6; --primary-dark:#1D4ED8;
+  --primary-bg:#EFF6FF; --primary-glow:rgba(37,99,235,.15);
+  --accent:#F59E0B; --accent-light:#FBBF24;
+  --success:#10B981; --danger:#EF4444; --warning:#F59E0B;
+  --bg:#F8FAFC; --bg-card:#FFF; --bg-input:#FFF;
+  --text:#1E293B; --text-sec:#64748B; --text-m:#94A3B8;
+  --border:#E2E8F0; --border-h:#CBD5E1;
+  --sh:0 1px 3px rgba(0,0,0,.06); --sh-md:0 4px 6px rgba(0,0,0,.05);
+  --sh-lg:0 10px 25px rgba(0,0,0,.08); --sh-xl:0 20px 50px rgba(0,0,0,.12);
+  --r:12px; --r-lg:16px; --r-full:50px;
+  --font:'Heebo','Segoe UI',Tahoma,Arial,sans-serif;
+  --tr:.25s ease; --nav-h:60px; --whatsapp:#25D366;
+}
+[data-theme="dark"] {
+  --bg:#0F172A; --bg-card:#1E293B; --bg-input:#334155;
+  --text:#F1F5F9; --text-sec:#94A3B8; --text-m:#64748B;
+  --border:#334155; --border-h:#475569;
+  --sh:0 1px 3px rgba(0,0,0,.2); --sh-md:0 4px 6px rgba(0,0,0,.25);
+  --sh-lg:0 10px 25px rgba(0,0,0,.3); --sh-xl:0 20px 50px rgba(0,0,0,.4);
+  --primary-bg:#1E3A5F; --primary-glow:rgba(37,99,235,.25);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;direction:rtl;text-align:right;min-height:100vh}
+img{max-width:100%;display:block}
+a{color:var(--primary);text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,textarea,select{font-family:inherit;font-size:15px;direction:rtl;background:var(--bg-input);color:var(--text);border:2px solid var(--border);border-radius:var(--r);padding:12px 16px;width:100%;transition:border-color var(--tr),box-shadow var(--tr);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-glow)}
+textarea{resize:vertical;min-height:80px}
+
+/* NAV */
+.tk-nav{position:sticky;top:0;z-index:100;background:var(--bg-card);border-bottom:1px solid var(--border);box-shadow:var(--sh);height:var(--nav-h)}
+.tk-nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:100%}
+.tk-logo{font-size:24px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:8px;cursor:pointer}
+.tk-logo span{font-size:28px}
+.tk-nav-links{display:flex;align-items:center;gap:6px}
+.tk-nl{padding:8px 16px;border-radius:var(--r-full);font-size:14px;font-weight:500;color:var(--text-sec);transition:all var(--tr);cursor:pointer}
+.tk-nl:hover,.tk-nl.active{color:var(--primary);background:var(--primary-bg)}
+.tk-nav-cta{padding:8px 20px;border-radius:var(--r-full);background:var(--primary);color:#fff;font-size:14px;font-weight:600;transition:all var(--tr)}
+.tk-nav-cta:hover{background:var(--primary-dark);transform:translateY(-1px)}
+.tk-tbtn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text-sec);transition:all var(--tr);font-size:18px}
+.tk-tbtn:hover{background:var(--primary-bg);color:var(--primary)}
+.tk-ham{display:none;width:36px;height:36px;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.tk-ham span{width:22px;height:2px;background:var(--text);transition:all .3s;border-radius:2px}
+.tk-mm{display:none;position:fixed;top:var(--nav-h);left:0;right:0;background:var(--bg-card);border-bottom:1px solid var(--border);box-shadow:var(--sh-lg);z-index:99;flex-direction:column;padding:16px}
+.tk-mm.open{display:flex}
+.tk-mm .tk-nl{padding:12px 16px;font-size:16px}
+
+/* HERO */
+.tk-hero{position:relative;overflow:hidden;padding:clamp(60px,10vw,100px) 20px clamp(60px,8vw,90px);text-align:center;color:#fff;background:linear-gradient(135deg,#1D4ED8 0%,#2563EB 40%,#3B82F6 100%)}
+.tk-hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at 30% 50%,rgba(255,255,255,.08) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(251,191,36,.1) 0%,transparent 40%);pointer-events:none}
+.tk-hero::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:60px;background:var(--bg);clip-path:ellipse(55% 100% at 50% 100%)}
+.tk-hero-i{position:relative;z-index:1;max-width:750px;margin:0 auto}
+.tk-hbadge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);padding:6px 22px;border-radius:var(--r-full);font-size:14px;font-weight:500;margin-bottom:20px}
+.tk-hero h1{font-size:clamp(32px,6vw,56px);font-weight:900;margin-bottom:16px;line-height:1.2}
+.tk-hero h1 em{font-style:normal;color:var(--accent-light)}
+.tk-hero .tk-hsub{font-size:clamp(16px,2.5vw,20px);opacity:.9;max-width:580px;margin:0 auto 32px;font-weight:300;line-height:1.6}
+.tk-hbtns{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+
+/* BUTTONS */
+.tk-btn{padding:14px 32px;border-radius:var(--r-full);font-size:16px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:all var(--tr);cursor:pointer}
+.tk-btn svg{width:18px;height:18px;fill:currentColor}
+.tk-bp{background:#fff;color:var(--primary)}.tk-bp:hover{background:#F0F0FF;transform:translateY(-2px);box-shadow:var(--sh-lg)}
+.tk-bs{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)}.tk-bs:hover{background:rgba(255,255,255,.25);transform:translateY(-2px)}
+.tk-ba{background:var(--accent);color:#fff}.tk-ba:hover{background:#D97706;transform:translateY(-2px)}
+.tk-bw{background:var(--whatsapp);color:#fff}.tk-bw:hover{background:#1DA851;transform:translateY(-2px)}
+.tk-bo{background:transparent;color:var(--primary);border:2px solid var(--primary)}.tk-bo:hover{background:var(--primary);color:#fff}
+.tk-bsm{padding:10px 22px;font-size:14px}
+.tk-bf{width:100%;justify-content:center}
+
+/* SECTIONS */
+.tk-sec{max-width:1100px;margin:0 auto;padding:clamp(40px,5vw,70px) 20px}
+.tk-sh{text-align:center;margin-bottom:clamp(30px,4vw,50px)}
+.tk-sh h2{font-size:clamp(24px,4vw,36px);font-weight:800;margin-bottom:10px}
+.tk-sh p{font-size:clamp(15px,2vw,18px);color:var(--text-sec);max-width:550px;margin:0 auto;font-weight:300}
+.tk-sh .tk-line{width:60px;height:4px;background:var(--primary);border-radius:2px;margin:14px auto 0}
+
+/* FEATURES */
+.tk-feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.tk-feat{background:var(--bg-card);border-radius:var(--r-lg);padding:28px 24px;text-align:center;box-shadow:var(--sh);border:1px solid var(--border);transition:all var(--tr)}
+.tk-feat:hover{transform:translateY(-4px);box-shadow:var(--sh-lg);border-color:var(--primary)}
+.tk-fi{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px;background:var(--primary-bg)}
+.tk-feat h3{font-size:18px;font-weight:700;margin-bottom:8px}
+.tk-feat p{font-size:14px;color:var(--text-sec);line-height:1.6}
+
+/* COURSE CARDS */
+.tk-cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+.tk-cc{background:var(--bg-card);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh);border:1px solid var(--border);transition:all var(--tr);cursor:pointer}
+.tk-cc:hover{transform:translateY(-6px);box-shadow:var(--sh-xl);border-color:var(--primary)}
+.tk-cimg{height:180px;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.tk-cimg .tk-cemoji{font-size:64px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
+.tk-cbadge{position:absolute;top:12px;right:12px;padding:4px 14px;border-radius:var(--r-full);font-size:12px;font-weight:600;color:#fff}
+.tk-lvl-b{background:var(--success)}.tk-lvl-i{background:var(--warning)}.tk-lvl-a{background:var(--danger)}.tk-lvl-k{background:#8B5CF6}
+.tk-cbody{padding:20px}
+.tk-cbody h3{font-size:20px;font-weight:700;margin-bottom:8px}
+.tk-cbody p{font-size:14px;color:var(--text-sec);line-height:1.6;margin-bottom:16px}
+.tk-cmeta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.tk-cmeta span{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--text-m)}
+.tk-cfoot{display:flex;align-items:center;justify-content:space-between}
+.tk-cprice{font-size:22px;font-weight:800;color:var(--primary)}
+.tk-cprice .tk-old{font-size:14px;color:var(--text-m);text-decoration:line-through;font-weight:400;margin-inline-start:8px}
+.tk-cbtn{padding:10px 22px;border-radius:var(--r-full);background:var(--primary);color:#fff;font-size:14px;font-weight:600;transition:all var(--tr)}
+.tk-cbtn:hover{background:var(--primary-dark)}
+
+/* COURSE DETAIL */
+.tk-det{max-width:800px;margin:0 auto}
+.tk-dhero{height:220px;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;margin-bottom:30px;position:relative;overflow:hidden}
+.tk-dhero .tk-cemoji{font-size:80px}
+.tk-back{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.2);color:#fff;padding:8px 18px;border-radius:var(--r-full);font-size:14px;font-weight:500;backdrop-filter:blur(5px);cursor:pointer;transition:all var(--tr)}
+.tk-back:hover{background:rgba(255,255,255,.3)}
+.tk-dcont{display:grid;grid-template-columns:1fr 320px;gap:30px}
+.tk-dmain h1{font-size:clamp(24px,4vw,32px);font-weight:800;margin-bottom:16px}
+.tk-dmain p{font-size:16px;color:var(--text-sec);line-height:1.8;margin-bottom:20px}
+.tk-syl{list-style:none}
+.tk-syl li{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;font-size:15px}
+.tk-syl li::before{content:'\2713';color:var(--success);font-weight:700}
+.tk-dsb{background:var(--bg-card);border-radius:var(--r-lg);padding:24px;box-shadow:var(--sh-md);border:1px solid var(--border);position:sticky;top:calc(var(--nav-h) + 20px);height:fit-content}
+.tk-pbig{font-size:36px;font-weight:900;color:var(--primary);text-align:center;margin-bottom:6px}
+.tk-pold{text-align:center;font-size:16px;color:var(--text-m);text-decoration:line-through;margin-bottom:16px}
+.tk-dinfo{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.tk-dinfo div{display:flex;justify-content:space-between;font-size:14px;color:var(--text-sec)}
+.tk-dinfo div strong{color:var(--text);font-weight:600}
+
+/* TESTIMONIALS */
+.tk-tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.tk-tcard{background:var(--bg-card);border-radius:var(--r-lg);padding:24px;box-shadow:var(--sh);border:1px solid var(--border)}
+.tk-tcard .stars{color:var(--accent);font-size:16px;margin-bottom:12px}
+.tk-tcard p{font-size:15px;color:var(--text-sec);line-height:1.7;margin-bottom:14px;font-style:italic}
+.tk-tcard .author{font-size:14px;font-weight:600}
+.tk-tcard .course{font-size:12px;color:var(--text-m)}
+
+/* FORM */
+.tk-form{max-width:560px;margin:0 auto;background:var(--bg-card);border-radius:var(--r-lg);padding:clamp(24px,4vw,40px);box-shadow:var(--sh-lg);border:1px solid var(--border)}
+.tk-form h2{font-size:24px;font-weight:800;margin-bottom:6px;text-align:center}
+.tk-form .sub{font-size:15px;color:var(--text-sec);text-align:center;margin-bottom:24px}
+.tk-fg{margin-bottom:18px}
+.tk-fg label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.tk-fg label .req{color:var(--danger)}
+.tk-fr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tk-fsuc{text-align:center;padding:40px 20px}
+.tk-fsuc .icon{font-size:64px;margin-bottom:16px}
+.tk-fsuc h3{font-size:22px;font-weight:700;margin-bottom:8px;color:var(--success)}
+.tk-fsuc p{font-size:15px;color:var(--text-sec);line-height:1.6}
+
+/* CTA */
+.tk-cta{background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:var(--r-lg);padding:clamp(32px,5vw,50px);text-align:center;color:#fff;position:relative;overflow:hidden}
+.tk-cta::before{content:'';position:absolute;top:-50%;right:-30%;width:80%;height:200%;background:radial-gradient(ellipse,rgba(255,255,255,.06) 0%,transparent 70%);pointer-events:none}
+.tk-cta h2{font-size:clamp(22px,3vw,30px);font-weight:700;margin-bottom:10px;position:relative}
+.tk-cta p{font-size:16px;opacity:.9;margin-bottom:24px;position:relative;font-weight:300}
+
+/* FOOTER */
+.tk-ft{background:var(--bg-card);border-top:1px solid var(--border);padding:40px 20px 20px;margin-top:40px}
+.tk-ft-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:30px}
+.tk-ft h4{font-size:16px;font-weight:700;margin-bottom:12px}
+.tk-ft p,.tk-ft a{font-size:14px;color:var(--text-sec);line-height:1.8}
+.tk-ft a:hover{color:var(--primary)}
+.tk-ft-bot{text-align:center;padding-top:20px;margin-top:30px;border-top:1px solid var(--border);font-size:13px;color:var(--text-m)}
+
+/* ADMIN */
+.tk-adm{max-width:1100px;margin:0 auto;padding:30px 20px}
+.tk-adm-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.tk-adm-h h1{font-size:28px;font-weight:800}
+.tk-atabs{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap}
+.tk-atab{padding:10px 20px;border-radius:var(--r-full);font-size:14px;font-weight:500;color:var(--text-sec);cursor:pointer;transition:all var(--tr);border:1px solid var(--border)}
+.tk-atab:hover,.tk-atab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.tk-apanel{display:none}.tk-apanel.active{display:block}
+.tk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.tk-sc{background:var(--bg-card);border-radius:var(--r);padding:20px;box-shadow:var(--sh);border:1px solid var(--border);text-align:center}
+.tk-sc .num{font-size:32px;font-weight:800;color:var(--primary)}
+.tk-sc .lbl{font-size:13px;color:var(--text-sec)}
+.tk-tbl{width:100%;border-collapse:collapse;background:var(--bg-card);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
+.tk-tbl th{background:var(--primary-bg);padding:12px 16px;font-size:13px;font-weight:600;text-align:right;white-space:nowrap}
+.tk-tbl td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:14px;color:var(--text-sec)}
+.tk-tbl tr:hover td{background:var(--primary-bg)}
+.tk-st{padding:3px 12px;border-radius:var(--r-full);font-size:12px;font-weight:600;display:inline-block}
+.tk-st-new{background:#DBEAFE;color:#1D4ED8}
+.tk-st-prog{background:#FEF3C7;color:#D97706}
+.tk-st-done{background:#D1FAE5;color:#059669}
+.tk-aa{display:flex;gap:6px}
+.tk-aa button{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:500;transition:all var(--tr)}
+.tk-be{background:var(--primary-bg);color:var(--primary)}.tk-be:hover{background:var(--primary);color:#fff}
+.tk-bd{background:#FEE2E2;color:var(--danger)}.tk-bd:hover{background:var(--danger);color:#fff}
+.tk-bwa{background:#D1FAE5;color:var(--whatsapp)}.tk-bwa:hover{background:var(--whatsapp);color:#fff}
+
+/* LOGIN */
+.tk-login{max-width:400px;margin:80px auto;text-align:center;background:var(--bg-card);border-radius:var(--r-lg);padding:40px;box-shadow:var(--sh-lg);border:1px solid var(--border)}
+.tk-login h2{font-size:24px;font-weight:800;margin-bottom:10px}
+.tk-login p{font-size:14px;color:var(--text-sec);margin-bottom:24px}
+.tk-gbtn{padding:12px 24px;border-radius:var(--r-full);background:var(--bg-card);border:2px solid var(--border);font-size:15px;font-weight:600;color:var(--text);display:inline-flex;align-items:center;gap:10px;transition:all var(--tr);width:100%;justify-content:center}
+.tk-gbtn:hover{border-color:var(--primary);background:var(--primary-bg)}
+
+/* MODAL */
+.tk-mo{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+.tk-mo.open{opacity:1;pointer-events:auto}
+.tk-md{background:var(--bg-card);border-radius:var(--r-lg);padding:clamp(24px,3vw,36px);max-width:560px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:var(--sh-xl);transform:translateY(20px);transition:transform .3s}
+.tk-mo.open .tk-md{transform:translateY(0)}
+.tk-mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.tk-mh h3{font-size:20px;font-weight:700}
+.tk-mx{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--text-m);transition:all var(--tr)}
+.tk-mx:hover{background:var(--danger);color:#fff}
+
+/* TOAST */
+.tk-tc{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.tk-toast{padding:12px 24px;border-radius:var(--r);background:var(--bg-card);color:var(--text);box-shadow:var(--sh-lg);border:1px solid var(--border);font-size:14px;font-weight:500;animation:tIn .3s,tOut .3s 2.2s forwards;pointer-events:auto}
+.tk-toast-s{border-right:4px solid var(--success)}.tk-toast-e{border-right:4px solid var(--danger)}
+@keyframes tIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tOut{from{opacity:1}to{opacity:0;transform:translateY(-10px)}}
+
+/* BACK TO TOP + WA FAB */
+.tk-top{position:fixed;bottom:24px;left:24px;width:46px;height:46px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-lg);z-index:90;opacity:0;transform:translateY(16px);transition:all .3s;cursor:pointer}
+.tk-top.visible{opacity:1;transform:translateY(0)}
+.tk-top:hover{background:var(--primary-dark)}
+.tk-top svg{width:20px;height:20px;fill:#fff}
+.tk-wafab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--whatsapp);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,.35);z-index:90;cursor:pointer;transition:all .3s;animation:pulse 2s ease infinite}
+.tk-wafab:hover{transform:scale(1.1)}
+.tk-wafab svg{width:28px;height:28px;fill:#fff}
+@keyframes pulse{0%,100%{box-shadow:0 4px 20px rgba(37,211,102,.35)}50%{box-shadow:0 4px 30px rgba(37,211,102,.55)}}
+
+.tk-empty{text-align:center;padding:60px 20px;color:var(--text-m)}
+.tk-empty-i{font-size:48px;margin-bottom:12px}
+
+@media(max-width:768px){
+  .tk-nav-links{display:none}.tk-ham{display:flex}
+  .tk-dcont{grid-template-columns:1fr}.tk-dsb{position:static}
+  .tk-cgrid{grid-template-columns:1fr}.tk-fr{grid-template-columns:1fr}
+  .tk-ft-inner{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .tk-hero h1{font-size:28px}
+  .tk-hbtns{flex-direction:column;align-items:center}
+  .tk-btn{width:100%;justify-content:center}
+  .tk-cfoot{flex-direction:column;gap:10px;align-items:stretch}
+  .tk-cbtn{text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="tk-tc" id="tkT"></div>
+<div class="tk-mo" id="tkMO"><div class="tk-md" id="tkMD"></div></div>
+
+<nav class="tk-nav">
+  <div class="tk-nav-inner">
+    <div class="tk-logo" onclick="go('')"><span>🎓</span> Talking</div>
+    <div class="tk-nav-links" id="tkNL">
+      <div class="tk-nl active" onclick="go('')" data-p="home">קורסים</div>
+      <div class="tk-nl" onclick="go('about')" data-p="about">אודות</div>
+      <div class="tk-nl" onclick="go('contact')" data-p="contact">צור קשר</div>
+      <button class="tk-tbtn" onclick="toggleTheme()" title="מצב כהה/בהיר">🌙</button>
+      <button class="tk-nav-cta" onclick="go('register')">הרשמה לקורס</button>
+    </div>
+    <div class="tk-ham" onclick="toggleMob()"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+<div class="tk-mm" id="tkMM">
+  <div class="tk-nl" onclick="go('');closeMob()">קורסים</div>
+  <div class="tk-nl" onclick="go('about');closeMob()">אודות</div>
+  <div class="tk-nl" onclick="go('contact');closeMob()">צור קשר</div>
+  <div class="tk-nl" onclick="toggleTheme();closeMob()">🌙 מצב כהה/בהיר</div>
+  <div class="tk-nl" onclick="go('register');closeMob()" style="color:var(--primary);font-weight:600">הרשמה לקורס</div>
+  <div class="tk-nl" onclick="go('admin');closeMob()" style="font-size:12px;color:var(--text-m)">⚙️ ניהול</div>
+</div>
+
+<main id="tkApp"></main>
+
+<a class="tk-wafab" id="tkWF" href="#" target="_blank" title="דברו איתנו בוואטסאפ">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+<div class="tk-top" id="tkTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+</div>
+<footer class="tk-ft" id="tkFt"></footer>
+
+<script>
+// ===== CONFIG =====
+const C={schoolName:'Talking',tagline:'בית ספר לאנגלית בזום',phone:'050-0000000',email:'info@talking.co.il',whatsapp:'9720500000000',address:'שיעורים בזום מכל מקום',emailjs:{serviceId:'',templateId:'',publicKey:''},googleSheetsUrl:'',meshulam:{pageCode:'',apiKey:''}};
+
+// ===== DEMO DATA =====
+const DEMO=[
+{id:'c1',name:'אנגלית למתחילים',emoji:'🌱',shortDesc:'קורס יסודות לאנשים ללא רקע או עם רקע בסיסי באנגלית',description:'קורס מקיף למתחילים שרוצים לבנות בסיס חזק באנגלית. נלמד דקדוק בסיסי, אוצר מילים יומיומי, קריאה, כתיבה ושיחה. השיעורים מותאמים לקצב שלכם עם תרגול אישי.',syllabus:['הכרות ומשפטים בסיסיים','זמנים: הווה פשוט והווה מתמשך','אוצר מילים: בית, משפחה, עבודה','קריאה והבנת טקסטים פשוטים','כתיבה: מיילים והודעות','שיחה חופשית מודרכת','זמנים: עבר פשוט ועתיד','פרויקט סיום - מצגת באנגלית'],price:1200,discountPrice:null,duration:'3 חודשים',schedule:'2 מפגשים בשבוע, 60 דקות',level:'beginner',levelText:'מתחילים',teacher:'צוות Talking',maxStudents:12,active:true,order:1},
+{id:'c2',name:'אנגלית עסקית',emoji:'💼',shortDesc:'מיילים, פגישות ומצגות באנגלית ברמה מקצועית',description:'קורס אנגלית עסקית מעשי שיכין אתכם לתקשורת מקצועית בינלאומית. נתרגל כתיבת מיילים, ניהול פגישות, מצגות, ומשא ומתן באנגלית עם דגש על ביטחון עצמי.',syllabus:['כתיבת מיילים מקצועיים','שיחות טלפון ו-Zoom באנגלית','הכנת מצגות עסקיות','אוצר מילים עסקי מתקדם','ניהול משא ומתן','ראיונות עבודה באנגלית','כתיבת דוחות וסיכומים','פרויקט סיום - מצגת עסקית'],price:1800,discountPrice:1500,duration:'2 חודשים',schedule:'2 מפגשים בשבוע, 75 דקות',level:'intermediate',levelText:'בינוני',teacher:'צוות Talking',maxStudents:10,active:true,order:2},
+{id:'c3',name:'הכנה ל-IELTS',emoji:'📝',shortDesc:'הכנה ממוקדת לבחינת IELTS עם תרגול אינטנסיבי',description:'קורס הכנה ממוקד לבחינת IELTS עם תרגול כל חלקי הבחינה: הקשבה, קריאה, כתיבה ודיבור. כולל מבחני הדמיה, טיפים ואסטרטגיות להשגת ציון גבוה.',syllabus:['הכרת מבנה הבחינה','Listening - אסטרטגיות הקשבה','Reading - טכניקות קריאה מהירה','Writing Task 1 - תיאור גרפים','Writing Task 2 - חיבור טיעוני','Speaking - תרגול ראיון','מבחני הדמיה מלאים','סיכום וטיפים אחרונים'],price:2200,discountPrice:1900,duration:'3 חודשים',schedule:'3 מפגשים בשבוע, 60 דקות',level:'advanced',levelText:'מתקדם',teacher:'צוות Talking',maxStudents:8,active:true,order:3},
+{id:'c4',name:'אנגלית לילדים',emoji:'🧒',shortDesc:'שיעורים מהנים ואינטראקטיביים לגילאי 8-14',description:'קורס אנגלית מהנה לילדים עם משחקים, שירים, סרטונים ופעילויות אינטראקטיביות. הילדים ילמדו אנגלית בצורה טבעית ומהנה עם דגש על דיבור וביטחון.',syllabus:['הכרות ומשחקי פתיחה','בעלי חיים, צבעים ומספרים','המשפחה שלי - שיחה','סיפורים ושירים באנגלית','תחביבים וספורט','משחקי תפקידים','פרויקטים יצירתיים','הצגת סיום'],price:800,discountPrice:null,duration:'מתמשך (חודשי)',schedule:'2 מפגשים בשבוע, 45 דקות',level:'kids',levelText:'ילדים',teacher:'צוות Talking',maxStudents:8,active:true,order:4},
+{id:'c5',name:'שיחות חופשיות',emoji:'💬',shortDesc:'שיפור דיבור, שטף והגייה עם שיחות על נושאים מגוונים',description:'מפגשי שיחה חופשית באנגלית לשיפור השטף והביטחון. כל מפגש מתמקד בנושא אחר עם אוצר מילים רלוונטי, תרגילי הגייה ומשוב אישי.',syllabus:['תרבות ונסיעות','חדשות ואקטואליה','טכנולוגיה ומדע','קולנוע וטלוויזיה','אוכל ובישול','דיבייט - נושאים שנויים במחלוקת'],price:900,discountPrice:750,duration:'6 מפגשים',schedule:'מפגש אחד בשבוע, 90 דקות',level:'intermediate',levelText:'בינוני',teacher:'צוות Talking',maxStudents:6,active:true,order:5}
+];
+const DEMO_T=[
+{id:'t1',name:'דנה כ.',text:'הקורס שינה לי את החיים! אחרי 3 חודשים אני מדברת אנגלית בביטחון בעבודה.',rating:5,course:'אנגלית עסקית'},
+{id:'t2',name:'יוסי מ.',text:'המורים מעולים, השיעורים מהנים ומעשיים. ממליץ בחום!',rating:5,course:'אנגלית למתחילים'},
+{id:'t3',name:'מיכל ר.',text:'הבן שלי מחכה לשיעור כל שבוע. הוא כבר מדבר אנגלית עם החברים!',rating:5,course:'אנגלית לילדים'},
+{id:'t4',name:'אלון ש.',text:'הכנה מצוינת ל-IELTS. קיבלתי ציון 7.5 בזכות הקורס!',rating:5,course:'הכנה ל-IELTS'}
+];
+
+// ===== STATE =====
+let courses=[...DEMO],leads=[],testi=[...DEMO_T],curUser=null,isAdm=false,fbRef=null;
+let dark=localStorage.getItem('tk_dark')==='1';
+if(dark)document.body.setAttribute('data-theme','dark');
+
+// ===== HELPERS =====
+function uid(){return'id_'+Math.random().toString(36).substr(2,9)}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function fc(n){return'\u20AA'+Number(n).toLocaleString('he-IL')}
+function toast(m,t){const c=document.getElementById('tkT'),e=document.createElement('div');e.className='tk-toast tk-toast-'+(t==='error'?'e':'s');e.textContent=m;c.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function showModal(h){document.getElementById('tkMD').innerHTML=h;document.getElementById('tkMO').classList.add('open')}
+function closeModal(){document.getElementById('tkMO').classList.remove('open')}
+document.getElementById('tkMO').addEventListener('click',function(e){if(e.target===this)closeModal()});
+function toggleTheme(){dark=!dark;document.body.setAttribute('data-theme',dark?'dark':'');localStorage.setItem('tk_dark',dark?'1':'0')}
+function toggleMob(){document.getElementById('tkMM').classList.toggle('open')}
+function closeMob(){document.getElementById('tkMM').classList.remove('open')}
+
+// ===== ROUTER =====
+function go(h){window.location.hash=h}
+function getR(){const h=window.location.hash.replace('#','');if(!h||h==='home')return{p:'home'};if(h.startsWith('course/'))return{p:'course',id:h.split('/')[1]};if(h.startsWith('register'))return{p:'register',cid:h.split('/')[1]||''};if(h==='about')return{p:'about'};if(h==='contact')return{p:'contact'};if(h==='admin')return{p:'admin'};return{p:'home'}}
+function router(){
+  const r=getR(),app=document.getElementById('tkApp'),ft=document.getElementById('tkFt');
+  window.scrollTo({top:0});
+  document.querySelectorAll('.tk-nl[data-p]').forEach(el=>el.classList.toggle('active',el.dataset.p===r.p));
+  const isA=r.p==='admin';ft.style.display=isA?'none':'';document.getElementById('tkWF').style.display=isA?'none':'';
+  if(r.p==='home')rHome(app);else if(r.p==='course')rDetail(app,r.id);else if(r.p==='register')rReg(app,r.cid);
+  else if(r.p==='about')rAbout(app);else if(r.p==='contact')rContact(app);else if(r.p==='admin')rAdmin(app);else rHome(app);
+  rFooter();updWA();
+}
+window.addEventListener('hashchange',router);
+
+// ===== HOME =====
+function rHome(app){
+  const ac=courses.filter(c=>c.active).sort((a,b)=>a.order-b.order);
+  app.innerHTML=`
+<div class="tk-hero"><div class="tk-hero-i">
+  <div class="tk-hbadge">🎓 ${esc(C.schoolName)}</div>
+  <h1>למדו אנגלית <em>מהבית</em><br>עם מורים מקצועיים</h1>
+  <div class="tk-hsub">שיעורים אישיים וקבוצתיים בזום, מותאמים לרמה ולקצב שלכם. מהצעד הראשון ועד שטף מלא.</div>
+  <div class="tk-hbtns">
+    <button class="tk-btn tk-bp" onclick="document.getElementById('tkC').scrollIntoView({behavior:'smooth'})">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>צפו בקורסים</button>
+    <button class="tk-btn tk-bs" onclick="go('register')">
+      <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>הרשמה עכשיו</button>
+  </div>
+</div></div>
+<div class="tk-sec"><div class="tk-sh"><h2>למה Talking?</h2><p>מה שמבדיל אותנו מכל קורס אנגלית אחר</p><div class="tk-line"></div></div>
+  <div class="tk-feats">
+    <div class="tk-feat"><div class="tk-fi">💻</div><h3>שיעורים בזום</h3><p>למדו מכל מקום, בנוחות מהבית או מהמשרד</p></div>
+    <div class="tk-feat"><div class="tk-fi">👨‍🏫</div><h3>מורים מקצועיים</h3><p>צוות מורים מנוסה עם תעודות הוראה והסמכות בינלאומיות</p></div>
+    <div class="tk-feat"><div class="tk-fi">🎯</div><h3>התאמה אישית</h3><p>קבוצות קטנות ושיעורים מותאמים לרמה ולצרכים שלכם</p></div>
+    <div class="tk-feat"><div class="tk-fi">📱</div><h3>גמישות מלאה</h3><p>בחרו שעות שמתאימות לכם, עם אפשרות להשלמה בהקלטות</p></div>
+  </div>
+</div>
+<div class="tk-sec" id="tkC"><div class="tk-sh"><h2>הקורסים שלנו</h2><p>בחרו את הקורס המתאים לכם והתחילו ללמוד</p><div class="tk-line"></div></div>
+  <div class="tk-cgrid">${ac.map(c=>ccHTML(c)).join('')}</div>
+</div>
+<div class="tk-sec"><div class="tk-sh"><h2>מה התלמידים אומרים</h2><p>הצלחות אמיתיות של תלמידי Talking</p><div class="tk-line"></div></div>
+  <div class="tk-tgrid">${testi.map(t=>`<div class="tk-tcard"><div class="stars">${'★'.repeat(t.rating)}${'☆'.repeat(5-t.rating)}</div><p>"${esc(t.text)}"</p><div class="author">${esc(t.name)}</div><div class="course">${esc(t.course)}</div></div>`).join('')}</div>
+</div>
+<div class="tk-sec"><div class="tk-cta">
+  <h2>מוכנים להתחיל ללמוד אנגלית?</h2>
+  <p>השיעור הראשון עלינו - צרו קשר ונתאם שיעור ניסיון חינם!</p>
+  <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;position:relative">
+    <button class="tk-btn tk-bp" onclick="go('register')">הרשמה לשיעור ניסיון</button>
+    <a class="tk-btn tk-bs" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('היי, אשמח לשמוע על הקורסים שלכם!')}" target="_blank">💬 דברו איתנו בוואטסאפ</a>
+  </div>
+</div></div>`;
+}
+
+function ccHTML(c){
+  const bc=c.level==='beginner'?'tk-lvl-b':c.level==='advanced'?'tk-lvl-a':c.level==='kids'?'tk-lvl-k':'tk-lvl-i';
+  return`<div class="tk-cc" onclick="go('course/${c.id}')"><div class="tk-cimg"><div class="tk-cemoji">${c.emoji}</div><span class="tk-cbadge ${bc}">${esc(c.levelText)}</span></div><div class="tk-cbody"><h3>${esc(c.name)}</h3><p>${esc(c.shortDesc)}</p><div class="tk-cmeta"><span>⏱ ${esc(c.duration)}</span><span>👥 עד ${c.maxStudents} תלמידים</span></div><div class="tk-cfoot"><div class="tk-cprice">${fc(c.discountPrice||c.price)}${c.discountPrice?`<span class="tk-old">${fc(c.price)}</span>`:''}</div><button class="tk-cbtn">פרטים נוספים</button></div></div></div>`;
+}
+
+// ===== DETAIL =====
+function rDetail(app,id){
+  const c=courses.find(x=>x.id===id);
+  if(!c){app.innerHTML='<div class="tk-empty"><div class="tk-empty-i">🔍</div><p>הקורס לא נמצא</p></div>';return}
+  const bc=c.level==='beginner'?'tk-lvl-b':c.level==='advanced'?'tk-lvl-a':c.level==='kids'?'tk-lvl-k':'tk-lvl-i';
+  app.innerHTML=`<div class="tk-sec tk-det">
+  <div class="tk-dhero"><div class="tk-cemoji">${c.emoji}</div><span class="tk-cbadge ${bc}" style="position:absolute;top:16px;left:16px">${esc(c.levelText)}</span><div class="tk-back" onclick="go('')">← חזרה לקורסים</div></div>
+  <div class="tk-dcont"><div class="tk-dmain">
+    <h1>${esc(c.name)}</h1><p>${esc(c.description)}</p>
+    <h3 style="font-size:18px;font-weight:700;margin-bottom:12px">📋 סילבוס הקורס</h3>
+    <ul class="tk-syl">${c.syllabus.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+  </div>
+  <div class="tk-dsb">
+    <div class="tk-pbig">${fc(c.discountPrice||c.price)}</div>
+    ${c.discountPrice?`<div class="tk-pold">${fc(c.price)}</div>`:'<div style="margin-bottom:16px"></div>'}
+    <div class="tk-dinfo">
+      <div><span>משך הקורס</span><strong>${esc(c.duration)}</strong></div>
+      <div><span>תדירות</span><strong>${esc(c.schedule)}</strong></div>
+      <div><span>מרצה</span><strong>${esc(c.teacher)}</strong></div>
+      <div><span>גודל קבוצה</span><strong>עד ${c.maxStudents} תלמידים</strong></div>
+      <div><span>רמה</span><strong>${esc(c.levelText)}</strong></div>
+      <div><span>מיקום</span><strong>זום (אונליין)</strong></div>
+    </div>
+    <button class="tk-btn tk-ba tk-bf" onclick="go('register/${c.id}')" style="margin-bottom:10px">📝 הרשמה לקורס</button>
+    <a class="tk-btn tk-bw tk-bf tk-bsm" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('היי, מעוניין/ת בקורס '+c.name+'. אשמח לשמוע פרטים!')}" target="_blank">💬 שאלות? דברו איתנו</a>
+  </div></div></div>`;
+}
+
+// ===== REGISTER =====
+function rReg(app,cid){
+  const c=cid?courses.find(x=>x.id===cid):null;
+  const opts=courses.filter(x=>x.active).map(x=>`<option value="${x.id}" ${x.id===cid?'selected':''}>${esc(x.name)} - ${fc(x.discountPrice||x.price)}</option>`).join('');
+  app.innerHTML=`<div class="tk-sec"><div class="tk-form" id="tkRF">
+  <h2>הרשמה ${c?'ל'+esc(c.name):'לקורס'}</h2><div class="sub">מלאו את הפרטים ונחזור אליכם בהקדם</div>
+  <form onsubmit="subLead(event)">
+    <div class="tk-fr"><div class="tk-fg"><label>שם מלא <span class="req">*</span></label><input type="text" id="lN" required placeholder="השם שלכם"></div>
+    <div class="tk-fg"><label>טלפון <span class="req">*</span></label><input type="tel" id="lP" required placeholder="050-0000000" dir="ltr"></div></div>
+    <div class="tk-fg"><label>אימייל</label><input type="email" id="lE" placeholder="your@email.com" dir="ltr"></div>
+    <div class="tk-fg"><label>קורס מבוקש <span class="req">*</span></label><select id="lC" required><option value="">בחרו קורס...</option>${opts}<option value="other">אחר / לא בטוח</option></select></div>
+    <div class="tk-fg"><label>הערות</label><textarea id="lNt" placeholder="ספרו לנו קצת על עצמכם ועל הצרכים שלכם..." rows="3"></textarea></div>
+    <button type="submit" class="tk-btn tk-ba tk-bf">📩 שליחת פרטים</button>
+    <p style="font-size:12px;color:var(--text-m);text-align:center;margin-top:12px">הפרטים שלכם מאובטחים ולא יועברו לגורם שלישי</p>
+  </form></div></div>`;
+}
+
+// ===== ABOUT =====
+function rAbout(app){
+  app.innerHTML=`<div class="tk-sec" style="max-width:800px;margin:0 auto"><div class="tk-sh"><h2>אודות Talking</h2><p>הסיפור שלנו ולמה אנחנו עושים את מה שאנחנו עושים</p><div class="tk-line"></div></div>
+  <div style="background:var(--bg-card);border-radius:var(--r-lg);padding:clamp(24px,4vw,40px);box-shadow:var(--sh);border:1px solid var(--border)">
+    <p style="font-size:16px;line-height:1.9;color:var(--text-sec);margin-bottom:20px"><strong style="color:var(--text)">Talking</strong> הוקם מתוך אמונה שכל אחד יכול ללמוד אנגלית - צריך רק את המורה הנכון, השיטה הנכונה, והסביבה הנכונה.</p>
+    <p style="font-size:16px;line-height:1.9;color:var(--text-sec);margin-bottom:20px">אנחנו מאמינים שלימוד שפה צריך להיות חוויה מהנה, נגישה ומעשית. לכן כל השיעורים שלנו מתקיימים בזום, בקבוצות קטנות, עם דגש על שיחה ותרגול אמיתי.</p>
+    <p style="font-size:16px;line-height:1.9;color:var(--text-sec);margin-bottom:30px">הצוות שלנו מורכב ממורים מוסמכים עם ניסיון בהוראת אנגלית כשפה שנייה, שמתאימים את השיעורים לצרכים האישיים של כל תלמיד.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;text-align:center">
+      <div><div style="font-size:36px;font-weight:800;color:var(--primary)">500+</div><div style="font-size:14px;color:var(--text-m)">תלמידים מרוצים</div></div>
+      <div><div style="font-size:36px;font-weight:800;color:var(--primary)">5+</div><div style="font-size:14px;color:var(--text-m)">שנות ניסיון</div></div>
+      <div><div style="font-size:36px;font-weight:800;color:var(--primary)">98%</div><div style="font-size:14px;color:var(--text-m)">שביעות רצון</div></div>
+      <div><div style="font-size:36px;font-weight:800;color:var(--primary)">10+</div><div style="font-size:14px;color:var(--text-m)">מורים מקצועיים</div></div>
+    </div>
+  </div></div>`;
+}
+
+// ===== CONTACT =====
+function rContact(app){
+  app.innerHTML=`<div class="tk-sec" style="max-width:600px;margin:0 auto"><div class="tk-sh"><h2>צרו קשר</h2><p>נשמח לענות על כל שאלה</p><div class="tk-line"></div></div>
+  <div style="display:grid;gap:16px;margin-bottom:30px">
+    <a href="tel:${C.phone}" style="background:var(--bg-card);border-radius:var(--r);padding:20px;box-shadow:var(--sh);border:1px solid var(--border);display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit"><div style="width:48px;height:48px;border-radius:12px;background:var(--primary-bg);display:flex;align-items:center;justify-content:center;font-size:24px">📞</div><div><div style="font-weight:600">טלפון</div><div style="color:var(--text-sec);font-size:14px" dir="ltr">${esc(C.phone)}</div></div></a>
+    <a href="mailto:${C.email}" style="background:var(--bg-card);border-radius:var(--r);padding:20px;box-shadow:var(--sh);border:1px solid var(--border);display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit"><div style="width:48px;height:48px;border-radius:12px;background:var(--primary-bg);display:flex;align-items:center;justify-content:center;font-size:24px">📧</div><div><div style="font-weight:600">אימייל</div><div style="color:var(--text-sec);font-size:14px" dir="ltr">${esc(C.email)}</div></div></a>
+    <a href="https://wa.me/${C.whatsapp}" target="_blank" style="background:var(--bg-card);border-radius:var(--r);padding:20px;box-shadow:var(--sh);border:1px solid var(--border);display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit"><div style="width:48px;height:48px;border-radius:12px;background:#D1FAE5;display:flex;align-items:center;justify-content:center;font-size:24px">💬</div><div><div style="font-weight:600">WhatsApp</div><div style="color:var(--text-sec);font-size:14px">שלחו לנו הודעה</div></div></a>
+  </div>
+  <div class="tk-form"><h2>השאירו פרטים</h2><div class="sub">ונחזור אליכם בהקדם</div>
+    <form onsubmit="subCon(event)">
+      <div class="tk-fg"><label>שם מלא <span class="req">*</span></label><input type="text" id="cN" required placeholder="השם שלכם"></div>
+      <div class="tk-fg"><label>טלפון <span class="req">*</span></label><input type="tel" id="cP" required placeholder="050-0000000" dir="ltr"></div>
+      <div class="tk-fg"><label>הודעה</label><textarea id="cM" placeholder="איך נוכל לעזור?" rows="3"></textarea></div>
+      <button type="submit" class="tk-btn tk-ba tk-bf">📩 שליחה</button>
+    </form>
+  </div></div>`;
+}
+
+// ===== ADMIN =====
+function rAdmin(app){
+  if(!curUser){app.innerHTML=`<div class="tk-login"><div style="font-size:48px;margin-bottom:16px">🔐</div><h2>כניסת מנהל</h2><p>התחברו עם חשבון Google לניהול האתר</p>
+    <button class="tk-gbtn" onclick="gSignIn()"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>התחברות עם Google</button>
+    <p style="margin-top:20px;font-size:12px;color:var(--text-m)">רק מנהלים מורשים יכולים לגשת לפאנל הניהול</p></div>`;return}
+  const nL=leads.filter(l=>l.status==='new').length,pL=leads.filter(l=>l.status==='progress').length,dL=leads.filter(l=>l.status==='done').length;
+  app.innerHTML=`<div class="tk-adm">
+  <div class="tk-adm-h"><h1>⚙️ פאנל ניהול</h1><div style="display:flex;align-items:center;gap:12px"><span style="font-size:14px;color:var(--text-sec)">${esc(curUser.displayName||curUser.email)}</span><button class="tk-btn tk-bo tk-bsm" onclick="gSignOut()">יציאה</button></div></div>
+  <div class="tk-stats">
+    <div class="tk-sc"><div class="num">${leads.length}</div><div class="lbl">סה"כ לידים</div></div>
+    <div class="tk-sc"><div class="num" style="color:var(--primary)">${nL}</div><div class="lbl">לידים חדשים</div></div>
+    <div class="tk-sc"><div class="num" style="color:var(--warning)">${pL}</div><div class="lbl">בטיפול</div></div>
+    <div class="tk-sc"><div class="num" style="color:var(--success)">${dL}</div><div class="lbl">הושלמו</div></div>
+    <div class="tk-sc"><div class="num">${courses.filter(c=>c.active).length}</div><div class="lbl">קורסים פעילים</div></div>
+  </div>
+  <div class="tk-atabs"><div class="tk-atab active" onclick="sTab('leads',this)">📋 לידים</div><div class="tk-atab" onclick="sTab('courses',this)">📚 קורסים</div><div class="tk-atab" onclick="sTab('settings',this)">⚙️ הגדרות</div></div>
+  <div class="tk-apanel active" id="aLeads">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px"><input type="text" placeholder="חיפוש לידים..." style="max-width:300px" oninput="fLeads(this.value)"><button class="tk-btn tk-bo tk-bsm" onclick="expLeads()">📥 ייצוא ל-Excel</button></div>
+    <div style="overflow-x:auto" id="lTbl">${rLT(leads)}</div>
+  </div>
+  <div class="tk-apanel" id="aCourses"><div style="margin-bottom:16px"><button class="tk-btn tk-ba tk-bsm" onclick="showCE()">➕ הוספת קורס</button></div>${rCA()}</div>
+  <div class="tk-apanel" id="aSettings">${rSA()}</div>
+  </div>`;
+}
+
+function rLT(data){
+  if(!data.length)return'<div class="tk-empty"><div class="tk-empty-i">📭</div><p>אין לידים עדיין</p></div>';
+  return`<table class="tk-tbl"><thead><tr><th>תאריך</th><th>שם</th><th>טלפון</th><th>אימייל</th><th>קורס</th><th>סטטוס</th><th>פעולות</th></tr></thead><tbody>
+  ${data.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(l=>{
+    const d=l.createdAt?new Date(l.createdAt):new Date(),ds=d.toLocaleDateString('he-IL');
+    const sc=l.status==='new'?'tk-st-new':l.status==='progress'?'tk-st-prog':'tk-st-done';
+    const st=l.status==='new'?'חדש':l.status==='progress'?'בטיפול':'הושלם';
+    const cn=l.courseName||(courses.find(c=>c.id===l.courseId)||{}).name||'לא צוין';
+    return`<tr><td>${ds}</td><td><strong>${esc(l.name)}</strong></td><td dir="ltr">${esc(l.phone)}</td><td dir="ltr">${esc(l.email||'-')}</td><td>${esc(cn)}</td><td><span class="tk-st ${sc}">${st}</span></td><td><div class="tk-aa"><button class="tk-bwa" onclick="oLWA('${l.id}')" title="WhatsApp">💬</button><button class="tk-be" onclick="chLS('${l.id}')" title="שנה סטטוס">🔄</button><button class="tk-bd" onclick="delL('${l.id}')" title="מחק">🗑</button></div></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function rCA(){
+  return`<div style="display:grid;gap:12px">${courses.sort((a,b)=>a.order-b.order).map(c=>`
+  <div style="background:var(--bg-card);border-radius:var(--r);padding:16px 20px;box-shadow:var(--sh);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:12px"><span style="font-size:32px">${c.emoji}</span><div><div style="font-weight:600">${esc(c.name)}</div><div style="font-size:13px;color:var(--text-m)">${fc(c.discountPrice||c.price)} · ${esc(c.duration)} · ${c.active?'🟢 פעיל':'🔴 מושבת'}</div></div></div>
+    <div class="tk-aa"><button class="tk-be" onclick="showCE('${c.id}')">✏️ עריכה</button><button class="tk-be" onclick="togCA('${c.id}')">${c.active?'🔴 השבת':'🟢 הפעל'}</button><button class="tk-bd" onclick="delC('${c.id}')">🗑</button></div>
+  </div>`).join('')}</div>`;
+}
+
+function rSA(){
+  return`<div style="background:var(--bg-card);border-radius:var(--r-lg);padding:24px;box-shadow:var(--sh);border:1px solid var(--border)">
+  <h3 style="font-size:18px;font-weight:700;margin-bottom:20px">הגדרות האתר</h3>
+  <div class="tk-fg"><label>שם בית הספר</label><input type="text" id="sN" value="${esc(C.schoolName)}"></div>
+  <div class="tk-fg"><label>סלוגן</label><input type="text" id="sT" value="${esc(C.tagline)}"></div>
+  <div class="tk-fr"><div class="tk-fg"><label>טלפון</label><input type="tel" id="sP" value="${esc(C.phone)}" dir="ltr"></div><div class="tk-fg"><label>אימייל</label><input type="email" id="sE" value="${esc(C.email)}" dir="ltr"></div></div>
+  <div class="tk-fg"><label>WhatsApp (מספר בינלאומי)</label><input type="text" id="sW" value="${esc(C.whatsapp)}" dir="ltr" placeholder="9720501234567"></div>
+  <hr style="border:none;border-top:1px solid var(--border);margin:20px 0">
+  <h3 style="font-size:16px;font-weight:700;margin-bottom:14px">אינטגרציות</h3>
+  <div class="tk-fg"><label>EmailJS Service ID</label><input type="text" id="sES" value="${esc(C.emailjs.serviceId)}" dir="ltr" placeholder="service_xxxxx"></div>
+  <div class="tk-fr"><div class="tk-fg"><label>EmailJS Template ID</label><input type="text" id="sET" value="${esc(C.emailjs.templateId)}" dir="ltr" placeholder="template_xxxxx"></div><div class="tk-fg"><label>EmailJS Public Key</label><input type="text" id="sEK" value="${esc(C.emailjs.publicKey)}" dir="ltr" placeholder="xxxxxxxxx"></div></div>
+  <div class="tk-fg"><label>Google Sheets Webhook URL</label><input type="url" id="sGS" value="${esc(C.googleSheetsUrl)}" dir="ltr" placeholder="https://script.google.com/macros/s/..."></div>
+  <button class="tk-btn tk-ba" onclick="saveSett()" style="margin-top:10px">💾 שמירת הגדרות</button></div>`;
+}
+
+// ===== FOOTER =====
+function rFooter(){
+  document.getElementById('tkFt').innerHTML=`<div class="tk-ft-inner">
+  <div><h4>🎓 ${esc(C.schoolName)}</h4><p>${esc(C.tagline)}</p><p style="margin-top:8px">📍 ${esc(C.address)}</p></div>
+  <div><h4>קורסים</h4>${courses.filter(c=>c.active).map(c=>`<a href="#course/${c.id}" style="display:block">${esc(c.name)}</a>`).join('')}</div>
+  <div><h4>צרו קשר</h4><p>📞 <a href="tel:${C.phone}" dir="ltr">${esc(C.phone)}</a></p><p>📧 <a href="mailto:${C.email}" dir="ltr">${esc(C.email)}</a></p><p>💬 <a href="https://wa.me/${C.whatsapp}" target="_blank">WhatsApp</a></p></div>
+  <div><h4>ניווט מהיר</h4><a href="#" style="display:block">דף הבית</a><a href="#about" style="display:block">אודות</a><a href="#contact" style="display:block">צור קשר</a><a href="#register" style="display:block">הרשמה</a></div>
+  </div><div class="tk-ft-bot">© ${new Date().getFullYear()} ${esc(C.schoolName)} - כל הזכויות שמורות</div>`;
+}
+function updWA(){document.getElementById('tkWF').href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent('היי, אשמח לשמוע על הקורסים שלכם!')}`}
+
+// ===== ADMIN TABS =====
+function sTab(t,el){document.querySelectorAll('.tk-atab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tk-apanel').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.getElementById('a'+t.charAt(0).toUpperCase()+t.slice(1)).classList.add('active')}
+
+// ===== LEAD SUBMISSION =====
+function subLead(e){
+  e.preventDefault();
+  const n=document.getElementById('lN').value.trim(),p=document.getElementById('lP').value.trim(),em=document.getElementById('lE').value.trim(),ci=document.getElementById('lC').value,nt=document.getElementById('lNt').value.trim();
+  if(!n||!p||!ci){toast('נא למלא את כל השדות הנדרשים','error');return}
+  const co=courses.find(c=>c.id===ci);
+  const lead={id:uid(),name:n,phone:p,email:em,courseId:ci,courseName:co?co.name:'אחר',notes:nt,status:'new',source:'website',createdAt:Date.now()};
+  leads.push(lead);saveLd(lead);sendNot(lead);
+  document.getElementById('tkRF').innerHTML=`<div class="tk-fsuc"><div class="icon">✅</div><h3>הפרטים נשלחו בהצלחה!</h3><p>קיבלנו את הפרטים שלך ונחזור אליך בהקדם.</p>
+  <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;align-items:center">
+    <a class="tk-btn tk-bw tk-bsm" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('היי, שלחתי פרטים באתר. אשמח לשמוע עוד!')}" target="_blank">💬 דברו איתנו בוואטסאפ</a>
+    <button class="tk-btn tk-bo tk-bsm" onclick="go('')">חזרה לדף הבית</button></div></div>`;
+}
+function subCon(e){
+  e.preventDefault();
+  const n=document.getElementById('cN').value.trim(),p=document.getElementById('cP').value.trim(),m=document.getElementById('cM').value.trim();
+  if(!n||!p){toast('נא למלא שם וטלפון','error');return}
+  const lead={id:uid(),name:n,phone:p,email:'',courseId:'',courseName:'צור קשר',notes:m,status:'new',source:'contact',createdAt:Date.now()};
+  leads.push(lead);saveLd(lead);sendNot(lead);toast('הפרטים נשלחו בהצלחה! נחזור אליך בהקדם');e.target.reset();
+}
+
+// ===== NOTIFICATIONS =====
+function sendNot(lead){
+  if(C.emailjs.serviceId&&C.emailjs.templateId&&C.emailjs.publicKey){
+    if(!window._ejsL){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js';s.onload=function(){window._ejsL=true;sendEJS(lead)};document.head.appendChild(s)}else sendEJS(lead);
+  }
+  if(C.googleSheetsUrl){
+    fetch(C.googleSheetsUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:lead.name,phone:lead.phone,email:lead.email,course:lead.courseName,notes:lead.notes,date:new Date().toLocaleString('he-IL'),source:lead.source})}).catch(e=>console.error('Sheets err:',e));
+  }
+}
+function sendEJS(l){if(typeof emailjs==='undefined')return;emailjs.init(C.emailjs.publicKey);emailjs.send(C.emailjs.serviceId,C.emailjs.templateId,{from_name:l.name,phone:l.phone,email:l.email||'לא צוין',course:l.courseName,notes:l.notes||'ללא',date:new Date().toLocaleString('he-IL')}).catch(e=>console.error('EJS err:',e))}
+
+// ===== ADMIN ACTIONS =====
+function oLWA(id){const l=leads.find(x=>x.id===id);if(!l)return;const m=`היי ${l.name}, ראיתי שהתעניינת ב${l.courseName} באתר Talking. אשמח לספר לך עוד!`;const ph=l.phone.replace(/[^0-9]/g,'');const ip=ph.startsWith('0')?'972'+ph.slice(1):ph;window.open(`https://wa.me/${ip}?text=${encodeURIComponent(m)}`,'_blank')}
+function chLS(id){const l=leads.find(x=>x.id===id);if(!l)return;l.status=l.status==='new'?'progress':l.status==='progress'?'done':'new';l.updatedAt=Date.now();saveLd(l);rAdmin(document.getElementById('tkApp'));toast('סטטוס עודכן')}
+function delL(id){if(!confirm('למחוק את הליד הזה?'))return;leads=leads.filter(x=>x.id!==id);if(fbRef)fbRef.child('leads/'+id).remove();rAdmin(document.getElementById('tkApp'));toast('ליד נמחק')}
+function fLeads(q){q=q.toLowerCase();const f=q?leads.filter(l=>(l.name+l.phone+l.email+l.courseName+l.notes).toLowerCase().includes(q)):leads;document.getElementById('lTbl').innerHTML=rLT(f)}
+function togCA(id){const c=courses.find(x=>x.id===id);if(c){c.active=!c.active;saveC();rAdmin(document.getElementById('tkApp'));toast(c.active?'קורס הופעל':'קורס הושבת')}}
+function delC(id){if(!confirm('למחוק את הקורס הזה?'))return;courses=courses.filter(x=>x.id!==id);saveC();rAdmin(document.getElementById('tkApp'));toast('קורס נמחק')}
+
+function showCE(id){
+  const c=id?courses.find(x=>x.id===id):null;
+  const lvls=[{v:'beginner',t:'מתחילים'},{v:'intermediate',t:'בינוני'},{v:'advanced',t:'מתקדם'},{v:'kids',t:'ילדים'}];
+  showModal(`<div class="tk-mh"><h3>${c?'עריכת קורס':'הוספת קורס'}</h3><button class="tk-mx" onclick="closeModal()">✕</button></div>
+  <form onsubmit="saveCF(event,'${id||''}')">
+    <div class="tk-fr"><div class="tk-fg"><label>שם הקורס <span class="req">*</span></label><input type="text" id="ceN" value="${c?esc(c.name):''}" required></div><div class="tk-fg"><label>אימוג'י</label><input type="text" id="ceE" value="${c?c.emoji:'📚'}" style="text-align:center;font-size:24px"></div></div>
+    <div class="tk-fg"><label>תיאור קצר</label><input type="text" id="ceS" value="${c?esc(c.shortDesc):''}"></div>
+    <div class="tk-fg"><label>תיאור מלא</label><textarea id="ceD" rows="3">${c?esc(c.description):''}</textarea></div>
+    <div class="tk-fg"><label>סילבוס (שורה לכל נושא)</label><textarea id="ceSy" rows="4">${c?c.syllabus.join('\n'):''}</textarea></div>
+    <div class="tk-fr"><div class="tk-fg"><label>מחיר (₪)</label><input type="number" id="cePr" value="${c?c.price:''}" min="0"></div><div class="tk-fg"><label>מחיר מבצע (₪)</label><input type="number" id="ceDi" value="${c&&c.discountPrice?c.discountPrice:''}" min="0"></div></div>
+    <div class="tk-fr"><div class="tk-fg"><label>משך</label><input type="text" id="ceDu" value="${c?esc(c.duration):''}" placeholder="3 חודשים"></div><div class="tk-fg"><label>תדירות</label><input type="text" id="ceSc" value="${c?esc(c.schedule):''}" placeholder="2 מפגשים בשבוע"></div></div>
+    <div class="tk-fr"><div class="tk-fg"><label>רמה</label><select id="ceLv">${lvls.map(l=>`<option value="${l.v}" ${c&&c.level===l.v?'selected':''}>${l.t}</option>`).join('')}</select></div><div class="tk-fg"><label>גודל קבוצה מקסימלי</label><input type="number" id="ceMx" value="${c?c.maxStudents:10}" min="1"></div></div>
+    <div class="tk-fg"><label>מרצה</label><input type="text" id="ceT" value="${c?esc(c.teacher):'צוות Talking'}"></div>
+    <button type="submit" class="tk-btn tk-ba tk-bf">💾 שמירה</button></form>`);
+}
+
+function saveCF(e,eid){
+  e.preventDefault();const lm={beginner:'מתחילים',intermediate:'בינוני',advanced:'מתקדם',kids:'ילדים'};
+  const d={name:document.getElementById('ceN').value.trim(),emoji:document.getElementById('ceE').value.trim()||'📚',shortDesc:document.getElementById('ceS').value.trim(),description:document.getElementById('ceD').value.trim(),syllabus:document.getElementById('ceSy').value.split('\n').map(s=>s.trim()).filter(Boolean),price:parseInt(document.getElementById('cePr').value)||0,discountPrice:parseInt(document.getElementById('ceDi').value)||null,duration:document.getElementById('ceDu').value.trim(),schedule:document.getElementById('ceSc').value.trim(),level:document.getElementById('ceLv').value,levelText:lm[document.getElementById('ceLv').value]||'בינוני',maxStudents:parseInt(document.getElementById('ceMx').value)||10,teacher:document.getElementById('ceT').value.trim()||'צוות Talking',active:true};
+  if(eid){const i=courses.findIndex(c=>c.id===eid);if(i>=0)courses[i]={...courses[i],...d}}else{d.id=uid();d.order=courses.length+1;courses.push(d)}
+  saveC();closeModal();rAdmin(document.getElementById('tkApp'));toast(eid?'קורס עודכן':'קורס נוסף');
+}
+
+function saveSett(){
+  C.schoolName=document.getElementById('sN').value.trim();C.tagline=document.getElementById('sT').value.trim();
+  C.phone=document.getElementById('sP').value.trim();C.email=document.getElementById('sE').value.trim();
+  C.whatsapp=document.getElementById('sW').value.trim();C.emailjs.serviceId=document.getElementById('sES').value.trim();
+  C.emailjs.templateId=document.getElementById('sET').value.trim();C.emailjs.publicKey=document.getElementById('sEK').value.trim();
+  C.googleSheetsUrl=document.getElementById('sGS').value.trim();saveCfg();toast('הגדרות נשמרו');
+}
+
+// ===== EXCEL EXPORT =====
+function expLeads(){
+  if(!leads.length){toast('אין לידים לייצוא','error');return}
+  ensXL(function(){const data=leads.map(l=>({'תאריך':l.createdAt?new Date(l.createdAt).toLocaleString('he-IL'):'','שם':l.name,'טלפון':l.phone,'אימייל':l.email||'','קורס':l.courseName||'','הערות':l.notes||'','סטטוס':l.status==='new'?'חדש':l.status==='progress'?'בטיפול':'הושלם','מקור':l.source||'אתר'}));const ws=XLSX.utils.json_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'לידים');XLSX.writeFile(wb,`talking_leads_${new Date().toISOString().slice(0,10)}.xlsx`);toast('הקובץ הורד בהצלחה')});
+}
+function ensXL(cb){if(typeof XLSX!=='undefined')return cb();const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js';s.onload=cb;document.head.appendChild(s)}
+
+// ===== FIREBASE =====
+function initFB(){
+  const st=localStorage.getItem('tk_fbCfg');if(!st)return;
+  try{const cfg=JSON.parse(st);if(!firebase.apps.length)firebase.initializeApp(cfg);
+  firebase.auth().onAuthStateChanged(function(u){curUser=u;if(u){const sid=localStorage.getItem('tk_sid')||'default';fbRef=firebase.database().ref('schools/'+sid);loadFB()}if(getR().p==='admin')router()});
+  }catch(e){console.error('FB init err:',e)}
+}
+function gSignIn(){
+  const st=localStorage.getItem('tk_fbCfg');
+  if(!st){showModal(`<div class="tk-mh"><h3>הגדרת Firebase</h3><button class="tk-mx" onclick="closeModal()">✕</button></div>
+  <p style="font-size:14px;color:var(--text-sec);margin-bottom:16px">הדביקו את ה-Firebase config שלכם כ-JSON:</p>
+  <div class="tk-fg"><textarea id="fbCI" rows="8" dir="ltr" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"..."}'></textarea></div>
+  <button class="tk-btn tk-ba tk-bf" onclick="saveFBC()">שמירה והתחברות</button>`);return}
+  if(!firebase.apps.length)initFB();
+  const pr=new firebase.auth.GoogleAuthProvider();
+  firebase.auth().signInWithPopup(pr).then(function(r){curUser=r.user;isAdm=true;const sid=localStorage.getItem('tk_sid')||'default';fbRef=firebase.database().ref('schools/'+sid);loadFB();router();toast('התחברת בהצלחה!')}).catch(function(e){toast('שגיאת התחברות: '+e.message,'error')});
+}
+function saveFBC(){try{const cfg=JSON.parse(document.getElementById('fbCI').value);localStorage.setItem('tk_fbCfg',JSON.stringify(cfg));closeModal();initFB();setTimeout(()=>gSignIn(),500)}catch(e){toast('JSON לא תקין','error')}}
+function gSignOut(){if(firebase.apps.length)firebase.auth().signOut();curUser=null;isAdm=false;router();toast('יצאת מהמערכת')}
+
+// ===== PERSISTENCE =====
+function loadFB(){if(!fbRef)return;
+  fbRef.child('courses').on('value',function(s){const d=s.val();if(d){courses=Object.values(d);if(getR().p==='home')router();if(getR().p==='admin')rAdmin(document.getElementById('tkApp'))}});
+  fbRef.child('leads').on('value',function(s){const d=s.val();leads=d?Object.values(d):[];if(getR().p==='admin')rAdmin(document.getElementById('tkApp'))});
+  fbRef.child('config').on('value',function(s){const d=s.val();if(d)Object.assign(C,d)});
+}
+function saveLd(l){const st=JSON.parse(localStorage.getItem('tk_leads')||'[]');const i=st.findIndex(x=>x.id===l.id);if(i>=0)st[i]=l;else st.push(l);localStorage.setItem('tk_leads',JSON.stringify(st));if(fbRef)fbRef.child('leads/'+l.id).set(l)}
+function saveC(){localStorage.setItem('tk_courses',JSON.stringify(courses));if(fbRef){const o={};courses.forEach(c=>o[c.id]=c);fbRef.child('courses').set(o)}}
+function saveCfg(){localStorage.setItem('tk_config',JSON.stringify(C));if(fbRef)fbRef.child('config').set(C)}
+function loadLoc(){try{const c=localStorage.getItem('tk_courses');if(c)courses=JSON.parse(c);const l=localStorage.getItem('tk_leads');if(l)leads=JSON.parse(l);const cfg=localStorage.getItem('tk_config');if(cfg)Object.assign(C,JSON.parse(cfg))}catch(e){console.error('Local load err:',e)}}
+
+// ===== SCROLL =====
+window.addEventListener('scroll',function(){const t=document.getElementById('tkTop');if(t)t.classList.toggle('visible',window.scrollY>400)});
+
+// ===== INIT =====
+function init(){loadLoc();router();if(typeof firebase!=='undefined')initFB()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+</script>
+</body>
+</html>
